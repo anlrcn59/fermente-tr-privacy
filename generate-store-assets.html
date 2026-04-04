@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fermente TR — Store Assets Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #111; color: #eee; font-family: system-ui, sans-serif; padding: 32px; }
+    h1 { color: #7aba5a; margin-bottom: 8px; font-size: 1.4rem; }
+    p.sub { color: #888; margin-bottom: 32px; font-size: 0.9rem; }
+    .asset { margin-bottom: 48px; }
+    .asset h2 { color: #aaa; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+    canvas { display: block; border: 1px solid #333; border-radius: 8px; max-width: 100%; }
+    .btn {
+      display: inline-block; margin-top: 12px; padding: 10px 24px;
+      background: #2d4a1e; color: #fff; border: none; border-radius: 6px;
+      cursor: pointer; font-size: 0.9rem; font-weight: 600;
+      text-decoration: none; transition: background 0.2s;
+    }
+    .btn:hover { background: #3d6a2e; }
+    .grid { display: flex; gap: 24px; flex-wrap: wrap; }
+    .grid .asset { flex: 1; min-width: 280px; }
+  </style>
+</head>
+<body>
+  <h1>🥬 Fermente TR — Google Play Store Assets</h1>
+  <p class="sub">Görseller oluşturuldu. İndirmek için her birinin altındaki butona tıkla.</p>
+
+  <div class="asset">
+    <h2>App Icon — 512 × 512 px</h2>
+    <canvas id="icon" width="512" height="512" style="width:256px;height:256px;"></canvas>
+    <br><button class="btn" onclick="download('icon','fermente-tr-icon-512x512.png')">PNG İndir</button>
+  </div>
+
+  <div class="asset">
+    <h2>Feature Graphic — 1024 × 500 px</h2>
+    <canvas id="feature" width="1024" height="500" style="max-width:600px;height:auto;"></canvas>
+    <br><button class="btn" onclick="download('feature','fermente-tr-feature-1024x500.png')">PNG İndir</button>
+  </div>
+
+  <div class="grid">
+    <div class="asset">
+      <h2>Screenshot 1 — Tarif Listesi — 1080 × 1920 px</h2>
+      <canvas id="ss1" width="1080" height="1920" style="width:220px;height:auto;"></canvas>
+      <br><button class="btn" onclick="download('ss1','fermente-tr-screenshot-1.png')">PNG İndir</button>
+    </div>
+    <div class="asset">
+      <h2>Screenshot 2 — AI Teşhis — 1080 × 1920 px</h2>
+      <canvas id="ss2" width="1080" height="1920" style="width:220px;height:auto;"></canvas>
+      <br><button class="btn" onclick="download('ss2','fermente-tr-screenshot-2.png')">PNG İndir</button>
+    </div>
+    <div class="asset">
+      <h2>Screenshot 3 — Zamanlayıcılar — 1080 × 1920 px</h2>
+      <canvas id="ss3" width="1080" height="1920" style="width:220px;height:auto;"></canvas>
+      <br><button class="btn" onclick="download('ss3','fermente-tr-screenshot-3.png')">PNG İndir</button>
+    </div>
+    <div class="asset">
+      <h2>Screenshot 4 — Tarif Detay — 1080 × 1920 px</h2>
+      <canvas id="ss4" width="1080" height="1920" style="width:220px;height:auto;"></canvas>
+      <br><button class="btn" onclick="download('ss4','fermente-tr-screenshot-4.png')">PNG İndir</button>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:40px;">
+    <div class="asset">
+      <h2>Tablet 7" SS1 — Tarif Listesi — 1280 × 800 px</h2>
+      <canvas id="t7ss1" width="1280" height="800" style="width:400px;height:auto;"></canvas>
+      <br><button class="btn" onclick="download('t7ss1','fermente-tr-tablet7-screenshot-1.png')">PNG İndir</button>
+    </div>
+    <div class="asset">
+      <h2>Tablet 7" SS2 — AI Teşhis — 1280 × 800 px</h2>
+      <canvas id="t7ss2" width="1280" height="800" style="width:400px;height:auto;"></canvas>
+      <br><button class="btn" onclick="download('t7ss2','fermente-tr-tablet7-screenshot-2.png')">PNG İndir</button>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:40px;">
+    <div class="asset">
+      <h2>Tablet 10" SS1 — Tarif Listesi — 1920 × 1200 px</h2>
+      <canvas id="t10ss1" width="1920" height="1200" style="width:500px;height:auto;"></canvas>
+      <br><button class="btn" onclick="download('t10ss1','fermente-tr-tablet10-screenshot-1.png')">PNG İndir</button>
+    </div>
+    <div class="asset">
+      <h2>Tablet 10" SS2 — AI Teşhis — 1920 × 1200 px</h2>
+      <canvas id="t10ss2" width="1920" height="1200" style="width:500px;height:auto;"></canvas>
+      <br><button class="btn" onclick="download('t10ss2','fermente-tr-tablet10-screenshot-2.png')">PNG İndir</button>
+    </div>
+  </div>
+
+<script>
+// ── COLOURS ──────────────────────────────────────────────
+const GREEN_DARK   = '#1a3a0a';
+const GREEN_MID    = '#2d4a1e';
+const GREEN_LIGHT  = '#5a8a4a';
+const GREEN_BRIGHT = '#7aba5a';
+const CREAM        = '#f5f0e8';
+const CREAM_DIM    = '#c8dbb8';
+const WHITE        = '#ffffff';
+
+// ── HELPERS ──────────────────────────────────────────────
+function vgrad(ctx, w, h, c1, c2) {
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, c1); g.addColorStop(1, c2); return g;
+}
+function rr(ctx, x, y, w, h, r, fill) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+}
+
+// Draws a stylised fermentation jar
+function drawJar(ctx, cx, cy, size, lidColor, glassColor, glassAlpha) {
+  const s = size;
+
+  // Glass body
+  ctx.globalAlpha = glassAlpha || 0.92;
+  rr(ctx, cx - s*0.38, cy - s*0.28, s*0.76, s*0.72, s*0.1, glassColor || '#c8f0b8');
+
+  // Shine
+  ctx.globalAlpha = 0.25;
+  ctx.fillStyle = WHITE;
+  rr(ctx, cx - s*0.28, cy - s*0.22, s*0.15, s*0.38, s*0.07);
+  ctx.fill();
+
+  // Lid band
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = lidColor || GREEN_MID;
+  rr(ctx, cx - s*0.36, cy - s*0.36, s*0.72, s*0.14, s*0.05);
+  ctx.fill();
+
+  // Lid cap
+  ctx.fillStyle = lidColor || GREEN_MID;
+  rr(ctx, cx - s*0.28, cy - s*0.44, s*0.56, s*0.12, s*0.06);
+  ctx.fill();
+
+  // Bubble 1
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = WHITE;
+  ctx.beginPath(); ctx.arc(cx + s*0.1, cy + s*0.1, s*0.045, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx - s*0.08, cy + s*0.25, s*0.03, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + s*0.18, cy + s*0.28, s*0.025, 0, Math.PI*2); ctx.fill();
+
+  ctx.globalAlpha = 1;
+}
+
+// ── 1. APP ICON 512×512 ───────────────────────────────────
+(function(){
+  const c = document.getElementById('icon');
+  const ctx = c.getContext('2d');
+  const W = 512, H = 512;
+
+  // Background gradient
+  const bg = ctx.createRadialGradient(W/2, H*0.4, 20, W/2, H/2, W*0.7);
+  bg.addColorStop(0, '#2d5a1e');
+  bg.addColorStop(1, '#0e2008');
+  ctx.fillStyle = bg;
+  rr(ctx, 0, 0, W, H, 80);
+  ctx.fill();
+
+  // Subtle leaf pattern (circles)
+  ctx.globalAlpha = 0.06;
+  ctx.fillStyle = GREEN_BRIGHT;
+  for(let i=0;i<6;i++){
+    ctx.beginPath();
+    ctx.arc(W*0.1 + i*90, H*0.85, 55, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Main jar
+  drawJar(ctx, W/2, H*0.52, 300, '#1a4a0e', '#9dd98a', 0.88);
+
+  // "TR" text inside jar
+  ctx.fillStyle = GREEN_DARK;
+  ctx.font = 'bold 72px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.globalAlpha = 0.55;
+  ctx.fillText('TR', W/2, H*0.54);
+  ctx.globalAlpha = 1;
+
+  // App name
+  ctx.fillStyle = CREAM;
+  ctx.font = 'bold 52px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Fermente', W/2, H*0.9);
+
+  // Dot accent
+  ctx.fillStyle = GREEN_BRIGHT;
+  ctx.beginPath(); ctx.arc(W/2 + 142, H*0.9 - 14, 7, 0, Math.PI*2); ctx.fill();
+})();
+
+// ── 2. FEATURE GRAPHIC 1024×500 ──────────────────────────
+(function(){
+  const c = document.getElementById('feature');
+  const ctx = c.getContext('2d');
+  const W = 1024, H = 500;
+
+  // Background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0e2008');
+  bg.addColorStop(0.5, '#1e3a10');
+  bg.addColorStop(1, '#0e2008');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // Decorative circles
+  ctx.globalAlpha = 0.07;
+  ctx.fillStyle = GREEN_BRIGHT;
+  ctx.beginPath(); ctx.arc(W*0.88, H*0.2, 200, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W*0.05, H*0.9, 150, 0, Math.PI*2); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Left: 3 jars
+  drawJar(ctx, 120, H*0.52, 170, '#1a4a0e', '#b0e898', 0.85);
+  drawJar(ctx, 260, H*0.48, 150, '#2d4a1e', '#9dd98a', 0.80);
+  drawJar(ctx, 390, H*0.55, 130, '#3a6a1a', '#c8f0b0', 0.75);
+
+  // Right side text
+  const tx = 480;
+
+  // Emoji leaf
+  ctx.font = '52px serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('🥬', tx, H*0.32);
+
+  // App name
+  ctx.fillStyle = WHITE;
+  ctx.font = 'bold 86px system-ui';
+  ctx.fillText('Fermente TR', tx, H*0.54);
+
+  // Tagline
+  ctx.fillStyle = CREAM_DIM;
+  ctx.font = '32px system-ui';
+  ctx.fillText('Türkiye\'nin AI Destekli Fermentasyon Rehberi', tx, H*0.68);
+
+  // Pills
+  const pills = ['50 Tarif', 'AI Teşhis', 'Zamanlayıcı', 'Probiyotik'];
+  let px = tx;
+  pills.forEach(label => {
+    ctx.font = 'bold 22px system-ui';
+    const tw = ctx.measureText(label).width;
+    const pw = tw + 28, ph = 38, py = H*0.78;
+    rr(ctx, px, py, pw, ph, 19, GREEN_LIGHT);
+    ctx.fill();
+    ctx.fillStyle = WHITE;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, px + pw/2 - tw/2, py + ph/2);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = WHITE;
+    px += pw + 12;
+  });
+})();
+
+// ── 3. SCREENSHOT 1 — Recipe List ────────────────────────
+(function(){
+  const c = document.getElementById('ss1');
+  const ctx = c.getContext('2d');
+  const W = 1080, H = 1920;
+
+  // BG
+  ctx.fillStyle = '#111a0a'; ctx.fillRect(0, 0, W, H);
+
+  // Status bar
+  ctx.fillStyle = GREEN_DARK; ctx.fillRect(0, 0, W, 80);
+  ctx.fillStyle = '#ccc'; ctx.font = '36px system-ui';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText('9:41', W - 40, 40);
+
+  // Header
+  const hg = ctx.createLinearGradient(0, 80, 0, 300);
+  hg.addColorStop(0, '#1a3a0a'); hg.addColorStop(1, '#111a0a');
+  ctx.fillStyle = hg; ctx.fillRect(0, 80, W, 220);
+
+  ctx.fillStyle = WHITE; ctx.font = 'bold 64px system-ui';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('🥬 Fermente TR', 60, 190);
+  ctx.fillStyle = CREAM_DIM; ctx.font = '34px system-ui';
+  ctx.fillText('50 tarif · AI destekli rehber', 60, 248);
+
+  // Filter pills
+  const filters = ['Tümü', 'Türk', 'Sebze', 'Süt Ürünü', 'İçecek', 'Tahıl'];
+  let fx = 60;
+  filters.forEach((f, i) => {
+    ctx.font = 'bold 30px system-ui';
+    const tw = ctx.measureText(f).width;
+    const pw = tw + 40, ph = 60;
+    rr(ctx, fx, 310, pw, ph, 30, i===0 ? GREEN_LIGHT : '#1e3010');
+    ctx.fill();
+    ctx.fillStyle = i===0 ? WHITE : '#88aa70';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(f, fx + pw/2 - tw/2, 310 + ph/2);
+    ctx.textBaseline = 'alphabetic';
+    fx += pw + 16;
+  });
+
+  // Recipe cards
+  const recipes = [
+    { name: 'Ev Turşusu', emoji: '🥒', days: '7 gün', cat: 'Türk', color: '#c83020' },
+    { name: 'Kombucha',   emoji: '🍵', days: '14 gün', cat: 'İçecek', color: '#7a3a8a' },
+    { name: 'Kefir',      emoji: '🤍', days: '2 gün', cat: 'Süt Ürünü', color: '#8a7050' },
+    { name: 'Kimchi',     emoji: '🌶️', days: '5 gün', cat: 'Sebze', color: '#9a2a2a' },
+    { name: 'Tarhana',    emoji: '🍲', days: '21 gün', cat: 'Türk', color: '#a05a20' },
+    { name: 'Miso',       emoji: '🍜', days: '90 gün', cat: 'Tahıl', color: '#9a7a20' },
+  ];
+  const cols = 2, cw = (W - 140) / 2, ch = 260;
+  recipes.forEach((r, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const rx = 60 + col * (cw + 20);
+    const ry = 420 + row * (ch + 20);
+    rr(ctx, rx, ry, cw, ch, 24, '#1a2e10');
+    ctx.fill();
+    // Accent strip
+    ctx.fillStyle = r.color;
+    rr(ctx, rx, ry, cw, 8, 4); ctx.fill();
+    // Emoji
+    ctx.font = '72px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(r.emoji, rx + cw/2, ry + 90);
+    // Name
+    ctx.fillStyle = WHITE; ctx.font = 'bold 38px system-ui';
+    ctx.fillText(r.name, rx + cw/2, ry + 162);
+    // Days
+    ctx.fillStyle = GREEN_BRIGHT; ctx.font = '30px system-ui';
+    ctx.fillText(r.days, rx + cw/2, ry + 210);
+  });
+
+  // Bottom nav bar
+  ctx.fillStyle = '#0e1a08'; ctx.fillRect(0, H - 160, W, 160);
+  ctx.strokeStyle = '#2a4a1a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, H-160); ctx.lineTo(W, H-160); ctx.stroke();
+  const navItems = [['🍽', 'Tarifler'], ['⏱', 'Zamanlayıcı'], ['🤖', 'AI Teşhis']];
+  navItems.forEach(([ico, lbl], i) => {
+    const nx = W/6 + i * W/3;
+    ctx.font = '48px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = i===0 ? GREEN_BRIGHT : '#556644';
+    ctx.fillText(ico, nx, H - 108);
+    ctx.font = (i===0 ? 'bold ' : '') + '26px system-ui';
+    ctx.fillStyle = i===0 ? GREEN_BRIGHT : '#556644';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(lbl, nx, H - 50);
+  });
+})();
+
+// ── 4. SCREENSHOT 2 — AI Diagnosis ───────────────────────
+(function(){
+  const c = document.getElementById('ss2');
+  const ctx = c.getContext('2d');
+  const W = 1080, H = 1920;
+
+  ctx.fillStyle = '#111a0a'; ctx.fillRect(0, 0, W, H);
+
+  // Status bar
+  ctx.fillStyle = GREEN_DARK; ctx.fillRect(0, 0, W, 80);
+  ctx.fillStyle = '#ccc'; ctx.font = '36px system-ui';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText('9:41', W - 40, 40);
+
+  // Header
+  const hg = ctx.createLinearGradient(0, 80, 0, 280);
+  hg.addColorStop(0, '#1a3a0a'); hg.addColorStop(1, '#111a0a');
+  ctx.fillStyle = hg; ctx.fillRect(0, 80, W, 200);
+
+  ctx.fillStyle = WHITE; ctx.font = 'bold 60px system-ui';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('🤖 AI Teşhis', 60, 186);
+  ctx.fillStyle = CREAM_DIM; ctx.font = '32px system-ui';
+  ctx.fillText('Fermentin sorunlarını AI ile çöz', 60, 240);
+
+  // Daily limit badge
+  rr(ctx, 60, 308, 360, 72, 16, '#1e3010'); ctx.fill();
+  ctx.fillStyle = GREEN_BRIGHT; ctx.font = 'bold 30px system-ui';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Günlük: 2/3 soru kullanıldı', 60 + 180, 308+36);
+
+  // Chat bubble — user
+  rr(ctx, W-680, 430, 620, 140, 24, '#2a4a1a'); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = '32px system-ui';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  const q = 'Kombuchamın yüzeyinde beyaz ince\nbir tabaka oluştu. Küf mü?';
+  q.split('\n').forEach((line, i) => ctx.fillText(line, W-660, 456 + i*46));
+  // User avatar
+  ctx.fillStyle = GREEN_MID;
+  ctx.beginPath(); ctx.arc(W-36, 500, 30, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = '30px system-ui';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Sen', W-36, 500);
+
+  // Chat bubble — AI
+  rr(ctx, 40, 620, 820, 340, 24, '#0e2008'); ctx.fill();
+  ctx.strokeStyle = GREEN_LIGHT; ctx.lineWidth = 2;
+  ctx.beginPath();
+  rr(ctx, 40, 620, 820, 340, 24);
+  ctx.stroke();
+
+  // AI icon
+  ctx.fillStyle = GREEN_LIGHT;
+  ctx.beginPath(); ctx.arc(72, 652, 28, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = 'bold 28px system-ui';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('AI', 72, 652);
+
+  ctx.fillStyle = GREEN_BRIGHT; ctx.font = 'bold 30px system-ui';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Fermente TR AI', 116, 658);
+
+  ctx.fillStyle = CREAM;
+  ctx.font = '30px system-ui';
+  const ans = [
+    '✅ Büyük ihtimalle kahm mayası —',
+    'zararsız bir maya tabakası.',
+    '',
+    'Kahm mayası: ince, düz, beyaz/krem',
+    'renkte. Küften farklı olarak tüylü',
+    'değil ve bölgesel yayılmaz.',
+    '',
+    '👉 Kaşıkla alıp fermentasyona devam',
+    'edebilirsin.',
+  ];
+  ans.forEach((line, i) => {
+    if (line) ctx.fillText(line, 70, 700 + i * 44);
+  });
+
+  // Input bar
+  rr(ctx, 40, H-280, W-80, 100, 50, '#1a2e10'); ctx.fill();
+  ctx.fillStyle = '#556644'; ctx.font = '32px system-ui';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('Fermentin hakkında bir şey sor...', 90, H-230);
+  // Send button
+  ctx.fillStyle = GREEN_LIGHT;
+  ctx.beginPath(); ctx.arc(W-80, H-230, 38, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = 'bold 32px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('↑', W-80, H-226);
+
+  // Bottom nav
+  ctx.fillStyle = '#0e1a08'; ctx.fillRect(0, H - 160, W, 160);
+  ctx.strokeStyle = '#2a4a1a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, H-160); ctx.lineTo(W, H-160); ctx.stroke();
+  const navItems = [['🍽', 'Tarifler'], ['⏱', 'Zamanlayıcı'], ['🤖', 'AI Teşhis']];
+  navItems.forEach(([ico, lbl], i) => {
+    const nx = W/6 + i * W/3;
+    ctx.font = '48px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = i===2 ? GREEN_BRIGHT : '#556644';
+    ctx.fillText(ico, nx, H - 108);
+    ctx.font = (i===2 ? 'bold ' : '') + '26px system-ui';
+    ctx.fillStyle = i===2 ? GREEN_BRIGHT : '#556644';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(lbl, nx, H - 50);
+  });
+})();
+
+// ── 5. SCREENSHOT 3 — Timers ─────────────────────────────
+(function(){
+  const c = document.getElementById('ss3');
+  const ctx = c.getContext('2d');
+  const W = 1080, H = 1920;
+
+  ctx.fillStyle = '#111a0a'; ctx.fillRect(0, 0, W, H);
+
+  // Status bar
+  ctx.fillStyle = GREEN_DARK; ctx.fillRect(0, 0, W, 80);
+  ctx.fillStyle = '#ccc'; ctx.font = '36px system-ui';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText('9:41', W - 40, 40);
+
+  // Header
+  const hg = ctx.createLinearGradient(0, 80, 0, 280);
+  hg.addColorStop(0, '#1a3a0a'); hg.addColorStop(1, '#111a0a');
+  ctx.fillStyle = hg; ctx.fillRect(0, 80, W, 200);
+
+  ctx.fillStyle = WHITE; ctx.font = 'bold 60px system-ui';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('⏱ Zamanlayıcılar', 60, 186);
+  ctx.fillStyle = CREAM_DIM; ctx.font = '32px system-ui';
+  ctx.fillText('3 aktif fermente projesi', 60, 240);
+
+  // Timer cards
+  const timers = [
+    { name: 'Ev Turşusu', emoji: '🥒', color: '#c83020', started: '24 Mar', total: 7, elapsed: 5 },
+    { name: 'Kombucha',   emoji: '🍵', color: '#7a3a8a', started: '20 Mar', total: 14, elapsed: 9 },
+    { name: 'Kefir',      emoji: '🤍', color: '#8a7050', started: '28 Mar', total: 2,  elapsed: 0 },
+  ];
+
+  timers.forEach((t, i) => {
+    const ty = 320 + i * 420;
+    const cw = W - 120;
+
+    // Card BG
+    rr(ctx, 60, ty, cw, 380, 28, '#152010'); ctx.fill();
+
+    // Top color bar
+    ctx.fillStyle = t.color;
+    rr(ctx, 60, ty, cw, 10, 5); ctx.fill();
+
+    // Emoji + name
+    ctx.font = '68px serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(t.emoji, 100, ty + 80);
+
+    ctx.fillStyle = WHITE; ctx.font = 'bold 52px system-ui';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(t.name, 200, ty + 108);
+
+    ctx.fillStyle = '#88aa70'; ctx.font = '30px system-ui';
+    ctx.fillText(`Başlandı: ${t.started}`, 200, ty + 152);
+
+    // Progress bar track
+    const bx = 100, by = ty + 190, bw = cw - 80, bh = 24;
+    rr(ctx, bx, by, bw, bh, 12, '#1e3010'); ctx.fill();
+    const pct = Math.min(t.elapsed / t.total, 1);
+    if (pct > 0) {
+      const pg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      pg.addColorStop(0, GREEN_LIGHT); pg.addColorStop(1, GREEN_BRIGHT);
+      rr(ctx, bx, by, bw * pct, bh, 12, null);
+      ctx.fillStyle = pg; ctx.fill();
+    }
+
+    // Day counter
+    ctx.fillStyle = WHITE; ctx.font = 'bold 72px system-ui';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`${t.elapsed}. Gün`, W/2, ty + 290);
+
+    // Countdown
+    const remaining = t.total - t.elapsed;
+    ctx.fillStyle = GREEN_BRIGHT; ctx.font = 'bold 40px system-ui';
+    ctx.fillText(`${remaining} gün kaldı`, W/2, ty + 346);
+
+    // Live countdown HH:MM:SS
+    ctx.fillStyle = '#667755'; ctx.font = '32px system-ui';
+    ctx.fillText('14:23:07', W/2, ty + 388);
+  });
+
+  // Bottom nav
+  ctx.fillStyle = '#0e1a08'; ctx.fillRect(0, H - 160, W, 160);
+  ctx.strokeStyle = '#2a4a1a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, H-160); ctx.lineTo(W, H-160); ctx.stroke();
+  const navItems = [['🍽', 'Tarifler'], ['⏱', 'Zamanlayıcı'], ['🤖', 'AI Teşhis']];
+  navItems.forEach(([ico, lbl], i) => {
+    const nx = W/6 + i * W/3;
+    ctx.font = '48px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = i===1 ? GREEN_BRIGHT : '#556644';
+    ctx.fillText(ico, nx, H - 108);
+    ctx.font = (i===1 ? 'bold ' : '') + '26px system-ui';
+    ctx.fillStyle = i===1 ? GREEN_BRIGHT : '#556644';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(lbl, nx, H - 50);
+  });
+})();
+
+// ── 6. SCREENSHOT 4 — Recipe Detail ──────────────────────
+(function(){
+  const c = document.getElementById('ss4');
+  const ctx = c.getContext('2d');
+  const W = 1080, H = 1920;
+
+  ctx.fillStyle = '#111a0a'; ctx.fillRect(0, 0, W, H);
+
+  // Status bar
+  ctx.fillStyle = GREEN_DARK; ctx.fillRect(0, 0, W, 80);
+  ctx.fillStyle = '#ccc'; ctx.font = '36px system-ui';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText('9:41', W - 40, 40);
+
+  // Hero area
+  const heroH = 400;
+  const hg = ctx.createLinearGradient(0, 80, 0, 80 + heroH);
+  hg.addColorStop(0, '#1e5a10'); hg.addColorStop(1, '#0e2008');
+  ctx.fillStyle = hg; ctx.fillRect(0, 80, W, heroH);
+
+  // Big emoji
+  ctx.font = '180px serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🍵', W/2, 80 + heroH * 0.42);
+
+  // Back button
+  rr(ctx, 40, 108, 90, 90, 45, 'rgba(0,0,0,0.4)'); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = 'bold 44px system-ui';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('‹', 85, 153);
+
+  // Recipe name
+  ctx.fillStyle = WHITE; ctx.font = 'bold 72px system-ui';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Kombucha', W/2, 80 + heroH - 60);
+
+  // Difficulty / origin badge
+  rr(ctx, W/2 - 150, 80 + heroH - 30, 300, 56, 28, GREEN_MID); ctx.fill();
+  ctx.fillStyle = CREAM_DIM; ctx.font = 'bold 28px system-ui';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🌏  Orta Seviye  ·  14 Gün', W/2, 80 + heroH - 2);
+
+  // Stats row
+  const stats = [['📅', '14 Gün'], ['🌡', '22–28°C'], ['⭐', 'Orta'], ['🌍', 'Dünya']];
+  const sw = (W - 80) / 4;
+  stats.forEach(([ico, val], i) => {
+    const sx = 40 + i * sw;
+    rr(ctx, sx + 8, 530, sw - 16, 130, 20, '#152010'); ctx.fill();
+    ctx.font = '44px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ico, sx + sw/2, 574);
+    ctx.fillStyle = WHITE; ctx.font = 'bold 28px system-ui';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(val, sx + sw/2, 640);
+  });
+
+  // Section: Malzemeler
+  ctx.fillStyle = WHITE; ctx.font = 'bold 44px system-ui';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Malzemeler', 60, 730);
+  ctx.strokeStyle = GREEN_LIGHT; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(60, 744); ctx.lineTo(300, 744); ctx.stroke();
+
+  const ingredients = ['• 1 litre demlenmiş siyah çay', '• 70g şeker', '• 1 SCOBY kültürü', '• 100ml başlangıç sıvısı'];
+  ctx.fillStyle = CREAM_DIM; ctx.font = '34px system-ui';
+  ingredients.forEach((ing, i) => ctx.fillText(ing, 60, 798 + i * 56));
+
+  // Section: Adımlar
+  ctx.fillStyle = WHITE; ctx.font = 'bold 44px system-ui';
+  ctx.fillText('Hazırlanış', 60, 1040);
+  ctx.strokeStyle = GREEN_LIGHT; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(60, 1054); ctx.lineTo(260, 1054); ctx.stroke();
+
+  const steps = [
+    ['1', 'Çayı demliyip soğumaya bırak (26°C altı).'],
+    ['2', 'Şekeri çaya karıştır, SCOBY ile birlikte\n    kavanoza ekle.'],
+    ['3', 'Tülbent ile kapat, oda sıcaklığında\n    14 gün beklet.'],
+  ];
+  steps.forEach(([num, text], i) => {
+    const sy = 1100 + i * 190;
+    // Step circle
+    ctx.fillStyle = GREEN_LIGHT;
+    ctx.beginPath(); ctx.arc(88, sy + 28, 36, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = WHITE; ctx.font = 'bold 36px system-ui';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(num, 88, sy + 28);
+    // Step text
+    ctx.fillStyle = CREAM; ctx.font = '32px system-ui';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    text.split('\n').forEach((line, j) => ctx.fillText(line.trim(), 148, sy + 20 + j * 46));
+  });
+
+  // Start button
+  const btnY = H - 260;
+  rr(ctx, 60, btnY, W - 120, 120, 60, GREEN_LIGHT); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = 'bold 48px system-ui';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🚀  Fermenti Başlat', W/2, btnY + 60);
+
+  // Bottom nav
+  ctx.fillStyle = '#0e1a08'; ctx.fillRect(0, H - 160, W, 160);
+  ctx.strokeStyle = '#2a4a1a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, H-160); ctx.lineTo(W, H-160); ctx.stroke();
+  const navItems = [['🍽', 'Tarifler'], ['⏱', 'Zamanlayıcı'], ['🤖', 'AI Teşhis']];
+  navItems.forEach(([ico, lbl], i) => {
+    const nx = W/6 + i * W/3;
+    ctx.font = '48px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = i===0 ? GREEN_BRIGHT : '#556644';
+    ctx.fillText(ico, nx, H - 108);
+    ctx.font = (i===0 ? 'bold ' : '') + '26px system-ui';
+    ctx.fillStyle = i===0 ? GREEN_BRIGHT : '#556644';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(lbl, nx, H - 50);
+  });
+})();
+
+// ── TABLET HELPERS ───────────────────────────────────────
+function drawTabletRecipes(ctx, W, H, sc) {
+  // sc = scale factor (1 for 1280x800, 1.5 for 1920x1200)
+  const s = sc;
+
+  ctx.fillStyle = '#111a0a'; ctx.fillRect(0, 0, W, H);
+
+  // Left sidebar
+  const sw = Math.round(220 * s);
+  const sg = ctx.createLinearGradient(0, 0, sw, 0);
+  sg.addColorStop(0, '#0e2008'); sg.addColorStop(1, '#162a0c');
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, sw, H);
+
+  // Sidebar logo
+  ctx.font = `bold ${Math.round(28*s)}px system-ui`;
+  ctx.fillStyle = GREEN_BRIGHT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('🥬', sw/2, Math.round(60*s));
+  ctx.font = `bold ${Math.round(22*s)}px system-ui`;
+  ctx.fillText('Fermente TR', sw/2, Math.round(95*s));
+
+  // Sidebar nav items
+  const navs = [['🍽', 'Tarifler', true], ['⏱', 'Zamanlayıcı', false], ['🤖', 'AI Teşhis', false]];
+  navs.forEach(([ico, lbl, active], i) => {
+    const ny = Math.round((140 + i * 80) * s);
+    if (active) { ctx.fillStyle = '#1e3a10'; ctx.fillRect(0, ny - Math.round(10*s), sw, Math.round(60*s)); }
+    ctx.fillStyle = active ? GREEN_BRIGHT : '#556644';
+    ctx.font = `${Math.round(26*s)}px serif`; ctx.textAlign = 'left';
+    ctx.fillText(ico, Math.round(24*s), ny + Math.round(28*s));
+    ctx.font = `${active ? 'bold ' : ''}${Math.round(18*s)}px system-ui`;
+    ctx.fillText(lbl, Math.round(62*s), ny + Math.round(28*s));
+  });
+
+  // Main content area
+  const mx = sw + Math.round(32*s);
+  const mw = W - mx - Math.round(24*s);
+
+  // Header
+  ctx.fillStyle = WHITE; ctx.font = `bold ${Math.round(32*s)}px system-ui`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Tüm Tarifler', mx, Math.round(46*s));
+  ctx.fillStyle = '#88aa70'; ctx.font = `${Math.round(18*s)}px system-ui`;
+  ctx.fillText('50 tarif · 6 kategori', mx, Math.round(72*s));
+
+  // Filter pills
+  const filters = ['Tümü', 'Türk', 'Sebze', 'Süt', 'İçecek', 'Tahıl', 'Sos'];
+  let fx = mx;
+  const fy = Math.round(88*s), fh = Math.round(34*s);
+  filters.forEach((f, i) => {
+    ctx.font = `bold ${Math.round(15*s)}px system-ui`;
+    const tw = ctx.measureText(f).width;
+    const pw = tw + Math.round(20*s);
+    rr(ctx, fx, fy, pw, fh, fh/2, i===0 ? GREEN_LIGHT : '#1e3010'); ctx.fill();
+    ctx.fillStyle = i===0 ? WHITE : '#88aa70';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(f, fx + pw/2 - tw/2, fy + fh/2);
+    ctx.textBaseline = 'alphabetic';
+    fx += pw + Math.round(10*s);
+  });
+
+  // Recipe grid — 4 columns
+  const recipes = [
+    { name: 'Ev Turşusu', emoji: '🥒', days: '7 gün', color: '#c83020' },
+    { name: 'Kombucha',   emoji: '🍵', days: '14 gün', color: '#7a3a8a' },
+    { name: 'Kefir',      emoji: '🤍', days: '2 gün',  color: '#8a7050' },
+    { name: 'Kimchi',     emoji: '🌶️', days: '5 gün',  color: '#9a2a2a' },
+    { name: 'Tarhana',    emoji: '🍲', days: '21 gün', color: '#a05a20' },
+    { name: 'Miso',       emoji: '🍜', days: '90 gün', color: '#9a7a20' },
+    { name: 'Boza',       emoji: '🥛', days: '3 gün',  color: '#8a6020' },
+    { name: 'Sauerkraut', emoji: '🥬', days: '14 gün', color: '#7aaa3a' },
+  ];
+  const cols = 4;
+  const gap = Math.round(14*s);
+  const cw = Math.floor((mw - gap*(cols-1)) / cols);
+  const ch = Math.round(148*s);
+  const startY = Math.round(138*s);
+  recipes.forEach((r, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const rx = mx + col*(cw+gap), ry = startY + row*(ch+gap);
+    rr(ctx, rx, ry, cw, ch, Math.round(14*s), '#1a2e10'); ctx.fill();
+    ctx.fillStyle = r.color; ctx.fillRect(rx, ry, cw, Math.round(5*s));
+    ctx.font = `${Math.round(44*s)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(r.emoji, rx+cw/2, ry+Math.round(52*s));
+    ctx.fillStyle = WHITE; ctx.font = `bold ${Math.round(18*s)}px system-ui`;
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+    ctx.fillText(r.name, rx+cw/2, ry+Math.round(108*s));
+    ctx.fillStyle = GREEN_BRIGHT; ctx.font = `${Math.round(15*s)}px system-ui`;
+    ctx.fillText(r.days, rx+cw/2, ry+Math.round(132*s));
+  });
+}
+
+function drawTabletAI(ctx, W, H, sc) {
+  const s = sc;
+
+  ctx.fillStyle = '#111a0a'; ctx.fillRect(0, 0, W, H);
+
+  // Left sidebar (same as recipe)
+  const sw = Math.round(220*s);
+  const sg = ctx.createLinearGradient(0, 0, sw, 0);
+  sg.addColorStop(0, '#0e2008'); sg.addColorStop(1, '#162a0c');
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, sw, H);
+
+  ctx.font = `bold ${Math.round(28*s)}px system-ui`;
+  ctx.fillStyle = GREEN_BRIGHT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('🥬', sw/2, Math.round(60*s));
+  ctx.font = `bold ${Math.round(22*s)}px system-ui`;
+  ctx.fillText('Fermente TR', sw/2, Math.round(95*s));
+
+  const navs = [['🍽', 'Tarifler', false], ['⏱', 'Zamanlayıcı', false], ['🤖', 'AI Teşhis', true]];
+  navs.forEach(([ico, lbl, active], i) => {
+    const ny = Math.round((140 + i*80)*s);
+    if (active) { ctx.fillStyle = '#1e3a10'; ctx.fillRect(0, ny - Math.round(10*s), sw, Math.round(60*s)); }
+    ctx.fillStyle = active ? GREEN_BRIGHT : '#556644';
+    ctx.font = `${Math.round(26*s)}px serif`; ctx.textAlign = 'left';
+    ctx.fillText(ico, Math.round(24*s), ny+Math.round(28*s));
+    ctx.font = `${active ? 'bold ' : ''}${Math.round(18*s)}px system-ui`;
+    ctx.fillText(lbl, Math.round(62*s), ny+Math.round(28*s));
+  });
+
+  // Main area
+  const mx = sw + Math.round(32*s);
+  const mw = W - mx - Math.round(24*s);
+  const p = Math.round;
+
+  // Header
+  ctx.fillStyle = WHITE; ctx.font = `bold ${p(32*s)}px system-ui`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('🤖 AI Teşhis', mx, p(46*s));
+  ctx.fillStyle = '#88aa70'; ctx.font = `${p(18*s)}px system-ui`;
+  ctx.fillText('Fermentin sorunlarını yapay zeka ile çöz', mx, p(72*s));
+
+  // Limit badge
+  rr(ctx, mx, p(85*s), p(280*s), p(36*s), p(18*s), '#1e3010'); ctx.fill();
+  ctx.fillStyle = GREEN_BRIGHT; ctx.font = `bold ${p(16*s)}px system-ui`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Günlük: 2 / 3 soru', mx + p(140*s), p(103*s));
+
+  // Chat area
+  const chatY = p(135*s);
+
+  // User bubble
+  const ubw = p(480*s), ubh = p(80*s);
+  rr(ctx, mx + mw - ubw, chatY, ubw, ubh, p(16*s), '#2a4a1a'); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = `${p(16*s)}px system-ui`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('Kombuchamda beyaz tabaka oluştu. Küf mü?', mx + mw - ubw + p(18*s), chatY + ubh/2);
+
+  // AI bubble
+  const aibw = p(600*s), aibh = p(300*s), aiby = chatY + ubh + p(18*s);
+  rr(ctx, mx, aiby, aibw, aibh, p(16*s), '#0e2008'); ctx.fill();
+  ctx.strokeStyle = GREEN_LIGHT; ctx.lineWidth = p(2*s);
+  rr(ctx, mx, aiby, aibw, aibh, p(16*s)); ctx.stroke();
+
+  // AI label
+  ctx.fillStyle = GREEN_LIGHT;
+  ctx.beginPath(); ctx.arc(mx + p(24*s), aiby + p(24*s), p(18*s), 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = `bold ${p(14*s)}px system-ui`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('AI', mx + p(24*s), aiby + p(24*s));
+
+  ctx.fillStyle = GREEN_BRIGHT; ctx.font = `bold ${p(16*s)}px system-ui`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Fermente TR AI', mx + p(50*s), aiby + p(30*s));
+
+  const lines = [
+    '✅ Büyük ihtimalle kahm mayası — zararsız bir maya.',
+    '',
+    'Kahm mayası ince, düz, beyaz/krem renktedir.',
+    'Küften farklı olarak tüylü değil ve bölgesel',
+    'yayılmaz.',
+    '',
+    '👉 Kaşıkla alıp fermentasyona devam edebilirsin.',
+  ];
+  ctx.fillStyle = CREAM; ctx.font = `${p(16*s)}px system-ui`;
+  lines.forEach((line, i) => {
+    if (line) ctx.fillText(line, mx + p(18*s), aiby + p(62*s) + i * p(34*s));
+  });
+
+  // Input bar
+  const iy = H - p(70*s), ih = p(50*s);
+  rr(ctx, mx, iy, mw, ih, ih/2, '#1a2e10'); ctx.fill();
+  ctx.fillStyle = '#556644'; ctx.font = `${p(16*s)}px system-ui`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('Fermentin hakkında bir şey sor...', mx + p(24*s), iy + ih/2);
+  ctx.fillStyle = GREEN_LIGHT;
+  ctx.beginPath(); ctx.arc(mx + mw - p(30*s), iy + ih/2, p(20*s), 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.font = `bold ${p(18*s)}px system-ui`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('↑', mx + mw - p(30*s), iy + ih/2);
+}
+
+// Draw all 4 tablet canvases
+drawTabletRecipes(document.getElementById('t7ss1').getContext('2d'),  1280, 800,  1.0);
+drawTabletAI     (document.getElementById('t7ss2').getContext('2d'),  1280, 800,  1.0);
+drawTabletRecipes(document.getElementById('t10ss1').getContext('2d'), 1920, 1200, 1.5);
+drawTabletAI     (document.getElementById('t10ss2').getContext('2d'), 1920, 1200, 1.5);
+
+// ── DOWNLOAD HELPER ───────────────────────────────────────
+function download(id, filename) {
+  const canvas = document.getElementById(id);
+  const a = document.createElement('a');
+  a.download = filename;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+</script>
+</body>
+</html>
